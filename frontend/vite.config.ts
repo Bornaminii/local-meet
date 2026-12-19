@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
-    port: 5173,
+    port: 5176,
     allowedHosts: true,
     watch: {
       usePolling: true,
@@ -15,13 +15,13 @@ export default defineConfig({
       clientPort: 80,
     },
     proxy: {
-      "/api": "http://backend:8000",
+      "/api": "http://backend:8003",
       "/ws": {
-        target: "ws://backend:8000",
+        target: "ws://backend:8003",
         ws: true,
       },
       "/livekit": {
-        target: "http://livekit:7880",
+        target: "http://livekit:7883",
         ws: true,
         rewrite: (path) => path.replace(/^\/livekit/, ""),
       },

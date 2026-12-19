@@ -1,7 +1,11 @@
+# Production / server stack. Publish ports on 127.0.0.1 for host HAProxy.
+# Local development: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     restart: unless-stopped
+    command: ["postgres", "-p", "5435"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-localmeet}
       POSTGRES_USER: ${POSTGRES_USER:-localmeet}
@@ -9,7 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-localmeet} -d ${POSTGRES_DB:-localmeet}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-localmeet} -d ${POSTGRES_DB:-localmeet} -p 5435"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -17,13 +21,13 @@ services:
       - internal
 
   redis:
-    image: redis:8-alpine
+    image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--port", "6382"]
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-p", "6382", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -34,8 +38,8 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
-    volumes:
-      - backend_code:/app
+    ports:
+      - "127.0.0.1:8003:8003"
     depends_on:
       postgres:
         condition: service_healthy
@@ -43,9 +47,10 @@ services:
         condition: service_healthy
     command: >
       sh -c "python manage.py migrate --noinput &&
-             daphne -b 0.0.0.0 -p 8000 config.asgi:application"
+             python manage.py collectstatic --noinput &&
+             daphne -b 0.0.0.0 -p 8003 config.asgi:application"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      test: ["CMD", "curl", "-f", "http://localhost:8003/api/health/"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -56,8 +61,6 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
-    volumes:
-      - backend_code:/app
     depends_on:
       backend:
         condition: service_healthy
@@ -69,8 +72,6 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
-    volumes:
-      - backend_code:/app
     depends_on:
       backend:
         condition: service_healthy
@@ -86,8 +87,9 @@ services:
     volumes:
       - livekit_config:/config
     ports:
-      - "7881:7881"
-      - "7882:7882/udp"
+      - "127.0.0.1:7883:7883"
+      - "7884:7884"
+      - "7885:7885/udp"
     depends_on:
       redis:
         condition: service_healthy
@@ -97,69 +99,24 @@ services:
   frontend:
     build:
       context: ./frontend
-      target: development
-    restart: unless-stopped
-    volumes:
-      - frontend_code:/app
-      - frontend_node_modules:/app/node_modules
-    depends_on:
-      - backend
-    networks:
-      - internal
-
-  nginx:
-    image: nginx:1.29-alpine
+      target: production
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - nginx_config:/etc/nginx/conf.d
-      - nginx_certs:/etc/nginx/certs:ro
+      - "127.0.0.1:8083:80"
     depends_on:
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_started
-      livekit:
-        condition: service_started
+      - backend
     networks:
       - internal
 
 volumes:
   postgres_data:
   redis_data:
-  frontend_node_modules:
-  backend_code:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./backend
-  frontend_code:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./frontend
-  nginx_config:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./infra/nginx
   livekit_config:
     driver: local
     driver_opts:
       type: none
       o: bind
       device: ./infra/livekit
-  nginx_certs:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./infra/nginx/certs
 
 networks:
   internal:

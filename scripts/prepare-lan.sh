@@ -3,7 +3,7 @@ set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 ENV_FILE="$ROOT/.env"
-CERT_DIR="$ROOT/infra/nginx/certs"
+CERT_DIR="$ROOT/infra/haproxy/certs"
 LAN_IP="${LAN_IP:-}"
 
 if [ -z "$LAN_IP" ]; then
@@ -23,6 +23,8 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 825 \
   -subj "/CN=local-meet" \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:${LAN_IP}"
 
+cat "$CERT_DIR/local-meet.crt" "$CERT_DIR/local-meet.key" > "$CERT_DIR/local-meet.pem"
+
 if [ ! -f "$ENV_FILE" ]; then
   cp "$ROOT/.env.example" "$ENV_FILE"
 fi
@@ -35,7 +37,7 @@ path = Path(sys.argv[1])
 lan_ip = sys.argv[2]
 text = path.read_text()
 replacements = {
-    "DJANGO_ALLOWED_HOSTS": f"localhost,127.0.0.1,backend,nginx,{lan_ip}",
+    "DJANGO_ALLOWED_HOSTS": f"localhost,127.0.0.1,backend,{lan_ip}",
     "CSRF_TRUSTED_ORIGINS": (
         f"http://localhost,http://127.0.0.1,https://localhost,https://127.0.0.1,"
         f"http://{lan_ip},https://{lan_ip}"
@@ -65,3 +67,4 @@ PY
 
 echo "LAN address: $LAN_IP"
 echo "Open https://$LAN_IP from another device and accept the local certificate warning."
+echo "Merge $ROOT/infra/haproxy/backends.snippet into HAProxy (SPA upstream 127.0.0.1:5176 for dev). Certs: $CERT_DIR"

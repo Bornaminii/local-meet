@@ -4,7 +4,7 @@
 
 ```bash
 cp .env.example .env
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
 ## Backend tests
@@ -27,13 +27,13 @@ SQLite is used when `POSTGRES_HOST` is unset. Tests disable django-axes and mock
 docker compose exec frontend npm test
 ```
 
-The Compose `volumes` section defines named bind volumes for the host codebase: `backend_code` (`./backend`), `frontend_code` (`./frontend`), `nginx_config` (`./infra/nginx`), `nginx_certs` (`./infra/nginx/certs`), and `livekit_config` (`./infra/livekit`). Named volumes also keep Postgres, Redis, and frontend `node_modules`.
+`docker-compose.dev.yml` bind-mounts `./backend` and `./frontend` for hot reload. Production `docker-compose.yml` builds images without source mounts. HAProxy integration snippets are in `./infra/haproxy/`.
 
 ## LAN sharing
 
 ```bash
 ./scripts/prepare-lan.sh
-docker compose up -d --force-recreate
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-recreate
 ```
 
 Then open `https://<lan-ip>` from the other device.

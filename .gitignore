@@ -235,4 +235,4 @@ frontend/coverage/
 
 # Docker / LiveKit certs
 infra/livekit/certs/
-infra/nginx/certs/
+infra/haproxy/certs/

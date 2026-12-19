@@ -24,7 +24,7 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-change-me-local-meet")
 DEBUG = env_bool("DJANGO_DEBUG", True)
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend,nginx")
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")
 
 INSTALLED_APPS = [
     "daphne",
@@ -86,7 +86,7 @@ if env("POSTGRES_HOST"):
             "USER": env("POSTGRES_USER", "localmeet"),
             "PASSWORD": env("POSTGRES_PASSWORD", "localmeet"),
             "HOST": env("POSTGRES_HOST", "postgres"),
-            "PORT": env("POSTGRES_PORT", "5432"),
+            "PORT": env("POSTGRES_PORT", "5435"),
         }
     }
 else:
@@ -205,7 +205,7 @@ AXES_ENABLED = env_bool("AXES_ENABLED", True)
 
 LIVEKIT_API_KEY = env("LIVEKIT_API_KEY", "devkey")
 LIVEKIT_API_SECRET = env("LIVEKIT_API_SECRET", "devsecretdevsecretdevsecretdevse")
-LIVEKIT_URL = env("LIVEKIT_URL", "http://localhost:7880")
+LIVEKIT_URL = env("LIVEKIT_URL", "http://localhost:7883")
 LIVEKIT_PUBLIC_URL = env("LIVEKIT_PUBLIC_URL", "ws://localhost/livekit")
 LIVEKIT_TOKEN_TTL_SECONDS = int(env("LIVEKIT_TOKEN_TTL_SECONDS", "3600") or "3600")
 

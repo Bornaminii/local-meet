@@ -6,8 +6,8 @@ Local Meet is implemented and running on local Docker Compose.
 
 ## Completed
 
-- Django, React, Nginx, Postgres, Redis, LiveKit, Celery worker/beat, and env example.
-- Named bind volumes for `./backend`, `./frontend`, `./infra/nginx`, and `./infra/livekit`.
+- Django, React, host HAProxy config, Postgres, Redis, LiveKit, Celery worker/beat, and env example.
+- Named bind volumes for `./backend`, `./frontend`, and `./infra/livekit`.
 - Username/password sessions, profiles, user search, contacts, and recents.
 - Instant meetings, invitations, capacity limit of 6, and host reconnect grace period.
 - In-app and browser notifications, bilingual English/Persian RTL UI.

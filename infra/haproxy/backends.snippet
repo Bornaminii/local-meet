@@ -1,0 +1,31 @@
+# Merge into your existing HAProxy config (ACLs on your frontend, backends below).
+# Compose must be running on the same host. Adjust server IPs if you proxy from another machine.
+#
+# Route by path on your HTTPS frontend:
+#   acl localmeet_admin     path_beg /admin/
+#   acl localmeet_api       path_beg /api/
+#   acl localmeet_ws        path_beg /ws/
+#   acl localmeet_livekit   path_beg /livekit/
+#   use_backend localmeet_backend   if localmeet_admin || localmeet_api || localmeet_ws
+#   use_backend localmeet_livekit   if localmeet_livekit
+#   use_backend localmeet_frontend  if { hdr(host) -i meet.example.com }  # your vhost
+#
+# Production stack (docker compose up): SPA on 8083.
+# Dev stack (with docker-compose.dev.yml): Vite on 5176 — point localmeet_frontend there instead.
+
+backend localmeet_backend
+    option forwardfor
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Proto http if !{ ssl_fc }
+    server django 127.0.0.1:8003 check
+
+backend localmeet_livekit
+    option forwardfor
+    http-request set-path %[path,regsub(^/livekit/,/)]
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Proto http if !{ ssl_fc }
+    server livekit 127.0.0.1:7883 check
+
+backend localmeet_frontend
+    option forwardfor
+    server spa 127.0.0.1:8083 check

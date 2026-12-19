@@ -2,22 +2,30 @@
 
 Self-hosted video conferencing inspired by Google Meet.
 
+## Server deploy
+
 ```bash
-cp .env.example .env
-docker compose up --build
+cp .env.production.example .env
+# set domain, secrets, LIVEKIT_NODE_IP
+docker compose up -d --build
 ```
 
-Then open [http://localhost](http://localhost).
+Merge `infra/haproxy/backends.snippet` into your server HAProxy (`infra/haproxy/README.md`). Compose does not install or run HAProxy.
 
-To let another device join through this laptop's LAN IP:
+## Local development
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+Optional laptop-only proxy: `infra/haproxy/haproxy.local.example.cfg`.
+
+LAN HTTPS from another device:
 
 ```bash
 ./scripts/prepare-lan.sh
-docker compose up -d --force-recreate
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-recreate
 ```
 
-Then open `https://<lan-ip>` and accept the local certificate warning.
-
-The Compose `volumes` section bind-mounts `./backend`, `./frontend`, `./infra/nginx`, and `./infra/livekit` as named volumes so the host codebase is what the containers run. Postgres, Redis, and frontend `node_modules` stay in their own named volumes.
-
-See `docs/` for architecture, API, and deployment notes.
+See `docs/deployment.md` for ports, firewall, and environment variables.
