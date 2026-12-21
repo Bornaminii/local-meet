@@ -1,0 +1,20 @@
+services:
+  backend:
+    container_name: localmeet-backend
+    networks:
+      - edge
+
+  frontend:
+    container_name: localmeet-frontend
+    networks:
+      - edge
+
+  livekit:
+    container_name: localmeet-livekit
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
+    name: localmeet_edge

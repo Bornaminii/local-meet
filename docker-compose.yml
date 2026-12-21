@@ -35,11 +35,12 @@ services:
       - internal
 
   backend:
+    container_name: localmeet-backend
     build: ./backend
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:8003:8003"
+      - "8003:8003"
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,6 +57,7 @@ services:
       retries: 10
     networks:
       - internal
+      - localmeet_edge
 
   worker:
     build: ./backend
@@ -87,7 +89,7 @@ services:
     volumes:
       - livekit_config:/config
     ports:
-      - "127.0.0.1:7883:7883"
+      - "7883:7883"
       - "7884:7884"
       - "7885:7885/udp"
     depends_on:
@@ -102,7 +104,7 @@ services:
       target: production
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8083:80"
+      - "8083:80"
     depends_on:
       - backend
     networks:
@@ -121,3 +123,6 @@ volumes:
 networks:
   internal:
     driver: bridge
+  localmeet_edge:
+    external: true
+    name: localmeet_edge
