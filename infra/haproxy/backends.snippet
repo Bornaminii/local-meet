@@ -28,4 +28,5 @@ backend localmeet_livekit
 
 backend localmeet_frontend
     option forwardfor
+    # Production nginx: 8083. Hot reload (./scripts/server-dev-up.sh): 5176.
     server spa 127.0.0.1:8083 check

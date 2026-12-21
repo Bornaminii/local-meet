@@ -12,6 +12,8 @@ docker compose up -d --build
 
 Merge `infra/haproxy/backends.snippet` into your server HAProxy (`infra/haproxy/README.md`). Compose does not install or run HAProxy.
 
+**Hot reload on the server:** `./scripts/server-dev-up.sh` then `./scripts/install-git-pull-hook.sh` — point HAProxy SPA to `127.0.0.1:5176`. See `docs/deployment.md`.
+
 ## Local development
 
 ```bash

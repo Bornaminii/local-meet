@@ -2,6 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const hmrHost = process.env.VITE_HMR_HOST || undefined;
+const hmrProtocol = process.env.VITE_HMR_PROTOCOL || undefined;
+const hmrClientPort = process.env.VITE_HMR_CLIENT_PORT
+  ? Number(process.env.VITE_HMR_CLIENT_PORT)
+  : 80;
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
@@ -12,7 +18,9 @@ export default defineConfig({
       usePolling: true,
     },
     hmr: {
-      clientPort: 80,
+      ...(hmrProtocol ? { protocol: hmrProtocol as "ws" | "wss" } : {}),
+      ...(hmrHost ? { host: hmrHost } : {}),
+      clientPort: hmrClientPort,
     },
     proxy: {
       "/api": "http://backend:8003",

@@ -13,6 +13,31 @@ docker compose up -d --build
 ./scripts/check-stack.sh
 ```
 
+### Hot reload on `git pull` (recommended for UI work)
+
+Use the dev overlay so the SPA is **Vite on port 5176** with the repo bind-mounted. After each pull, refreshed containers and dependency sync run automatically; Vite pushes HMR to the browser without a full image rebuild.
+
+```bash
+./scripts/server-dev-up.sh
+./scripts/install-git-pull-hook.sh   # optional: refresh after every git pull
+```
+
+Point HAProxy `localmeet_frontend` at **`127.0.0.1:5176`** (not `8083`). See `infra/haproxy/backends.snippet`.
+
+Manual refresh without pulling:
+
+```bash
+./scripts/deploy-refresh.sh
+```
+
+Pull and refresh in one step:
+
+```bash
+./scripts/deploy-pull.sh
+```
+
+Static nginx build (no HMR): `LOCAL_MEET_DEPLOY_MODE=prod ./scripts/deploy-pull.sh`
+
 Wire **your existing HAProxy** using `infra/haproxy/backends.snippet` and `infra/haproxy/README.md`. Compose only listens on loopback for app traffic (`8003`, `8083`, `7883`); ICE uses `7884/tcp` and `7885/udp` on the host.
 
 Checklist:
